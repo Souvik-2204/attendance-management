@@ -18,7 +18,7 @@ services:
       - key: COMPANY_NAME
         value: Attendance & Payroll Co.
       - key: FRONTEND_URL
-        value: https://souvik-attendance.vercel.app,https://attendance-management-newzify.vercel.app,https://attendance-management-kappa-one.vercel.app
+        value: https://attendance-m.vercel.app,https://souvik-attendance.vercel.app,https://attendance-management-newzify.vercel.app
       - key: DB_PORT
         value: 4000
       - key: DB_NAME
