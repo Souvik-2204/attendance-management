@@ -3,6 +3,7 @@ services:
     name: attendance-payroll-api
     runtime: node
     plan: free
+    region: singapore
     rootDir: backend
     buildCommand: npm install
     startCommand: npm start
@@ -16,8 +17,12 @@ services:
         value: Asia/Kolkata
       - key: COMPANY_NAME
         value: Attendance & Payroll Co.
+      - key: FRONTEND_URL
+        value: https://attendance-management-kappa-one.vercel.app
       - key: DB_PORT
         value: 4000
+      - key: DB_NAME
+        value: attendance_payroll
       - key: DB_SSL
         value: true
       - key: DB_SSL_REJECT_UNAUTHORIZED
@@ -26,19 +31,15 @@ services:
         value: 7d
       - key: JWT_SECRET
         generateValue: true
-      - key: FRONTEND_URL
+      - key: OWNER_USERNAME
+        value: owner
+      - key: OWNER_NAME
+        value: Business Owner
+      - key: OWNER_PASSWORD
         sync: false
       - key: DB_HOST
         sync: false
       - key: DB_USER
         sync: false
       - key: DB_PASSWORD
-        sync: false
-      - key: DB_NAME
-        sync: false
-      - key: OWNER_USERNAME
-        sync: false
-      - key: OWNER_NAME
-        sync: false
-      - key: OWNER_PASSWORD
         sync: false
