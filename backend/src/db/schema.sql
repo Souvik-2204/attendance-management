@@ -1,0 +1,79 @@
+-- TiDB Cloud (MySQL-compatible) Schema for Employee Attendance & Salary Management
+
+CREATE TABLE IF NOT EXISTS owners (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(100) NOT NULL UNIQUE,
+  name VARCHAR(150) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS workers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  worker_code VARCHAR(50) NOT NULL UNIQUE,
+  name VARCHAR(150) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  monthly_salary DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS attendance (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  worker_id INT NOT NULL,
+  work_date DATE NOT NULL,
+  punch_in DATETIME NOT NULL,
+  punch_out DATETIME NULL,
+  total_hours DECIMAL(6, 2) NULL,
+  status ENUM('INCOMPLETE', 'COMPLETE') NOT NULL DEFAULT 'INCOMPLETE',
+  notes VARCHAR(255) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_attendance_worker FOREIGN KEY (worker_id) REFERENCES workers(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_worker_date (worker_id, work_date),
+  INDEX idx_attendance_work_date (work_date),
+  INDEX idx_attendance_status (status)
+);
+
+CREATE TABLE IF NOT EXISTS monthly_salaries (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  worker_id INT NOT NULL,
+  month VARCHAR(7) NOT NULL,
+  base_salary DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  bonus DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  deductions DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  net_salary DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  present_days INT NOT NULL DEFAULT 0,
+  absent_days INT NOT NULL DEFAULT 0,
+  total_hours DECIMAL(8, 2) NOT NULL DEFAULT 0.00,
+  notes VARCHAR(255) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_salary_worker FOREIGN KEY (worker_id) REFERENCES workers(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_worker_month_salary (worker_id, month),
+  INDEX idx_salary_month (month)
+);
+
+CREATE TABLE IF NOT EXISTS salary_slips (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  worker_id INT NOT NULL,
+  month VARCHAR(7) NOT NULL,
+  slip_number VARCHAR(64) NOT NULL UNIQUE,
+  base_salary DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  bonus DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  deductions DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  net_salary DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  present_days INT NOT NULL DEFAULT 0,
+  absent_days INT NOT NULL DEFAULT 0,
+  total_hours DECIMAL(8, 2) NOT NULL DEFAULT 0.00,
+  notes VARCHAR(255) NULL,
+  status ENUM('DRAFT', 'PUBLISHED') NOT NULL DEFAULT 'PUBLISHED',
+  published_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_slip_worker FOREIGN KEY (worker_id) REFERENCES workers(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_worker_month_slip (worker_id, month),
+  INDEX idx_slip_month (month)
+);
