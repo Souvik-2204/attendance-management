@@ -38,10 +38,15 @@ export async function initializeDatabase() {
   const schemaPath = path.join(__dirname, 'schema.sql');
   const schemaSql = await fs.readFile(schemaPath, 'utf8');
 
-  const statements = schemaSql
+  const cleanedSql = schemaSql
+    .split(/\r?\n/)
+    .filter((line) => !line.trim().startsWith('--'))
+    .join('\n');
+
+  const statements = cleanedSql
     .split(';')
     .map((s) => s.trim())
-    .filter((s) => s.length > 0 && !s.startsWith('--'));
+    .filter((s) => s.length > 0);
 
   for (const stmt of statements) {
     await pool.query(stmt);
