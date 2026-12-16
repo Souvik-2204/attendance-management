@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import mysql from 'mysql2/promise';
 import { config } from '../config/env.js';
-import { createLocalJsonPool } from './localJsonPool.js';
 
 let poolInstance = null;
 
@@ -50,12 +49,7 @@ export function buildPoolOptions() {
 
 export function getPool() {
   if (!poolInstance) {
-    if (String(process.env.USE_LOCAL_DB || '').toLowerCase() === 'true') {
-      console.warn('[db] USE_LOCAL_DB=true — using local JSON database (.local-db.json)');
-      poolInstance = createLocalJsonPool();
-    } else {
-      poolInstance = mysql.createPool(buildPoolOptions());
-    }
+    poolInstance = mysql.createPool(buildPoolOptions());
   }
   return poolInstance;
 }

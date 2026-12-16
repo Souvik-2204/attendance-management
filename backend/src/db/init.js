@@ -10,10 +10,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function ensureDatabaseExists() {
-  if (String(process.env.USE_LOCAL_DB || '').toLowerCase() === 'true') {
-    return;
-  }
-
   const opts = buildPoolOptions();
   const dbName = opts.database;
   if (!dbName || !/^[a-zA-Z0-9_]+$/.test(dbName)) {
